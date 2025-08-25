@@ -1,0 +1,13 @@
+# Email Bot Dependencies
+google-auth==2.23.4
+google-auth-oauthlib==1.1.0
+google-auth-httplib2==0.1.1
+google-api-python-client==2.108.0
+watchdog==3.0.0
+email-validator==2.1.0
+
+# Email Generator Dependencies
+openai>=1.0.0
+
+# Shared Dependencies
+python-dotenv==1.0.0

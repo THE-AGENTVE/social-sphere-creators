@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  email-bot:
+    build: .
+    container_name: social-sphere-email-bot
+    command: python email_bot/main.py
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - GMAIL_CLIENT_ID=${GMAIL_CLIENT_ID}
+      - GMAIL_CLIENT_SECRET=${GMAIL_CLIENT_SECRET}
+      - GMAIL_REFRESH_TOKEN=${GMAIL_REFRESH_TOKEN}
+      - WATCHED_FOLDER_PATH=/app/email_bot/watched_folder
+      - PROCESSED_EMAILS_PATH=/app/email_bot/processed_emails
+      - CREDENTIALS_PATH=/app/email_bot/credentials
+    volumes:
+      - ./email_bot/credentials:/app/email_bot/credentials
+      - ./email_bot/processed_emails:/app/email_bot/processed_emails
+      - ./email_bot/watched_folder:/app/email_bot/watched_folder
+      - ./logs:/app/logs
+    restart: unless-stopped
+    depends_on:
+      - email-generator
+
+  email-generator:
+    build: .
+    container_name: social-sphere-email-generator
+    command: python -c "
+import os
+from email_generator.email_generator import EmailGenerator
+print('Email Generator service started')
+print('Ready to generate emails...')
+import time
+while True:
+    time.sleep(3600)  # Keep container running
+"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    restart: unless-stopped
+
+  # Optional: Add a simple web interface for testing
+  web-interface:
+    build: .
+    container_name: social-sphere-web
+    command: python -m http.server 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    restart: unless-stopped
+    depends_on:
+      - email-generator
+
+volumes:
+  email_data:

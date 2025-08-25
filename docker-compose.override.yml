@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  email-bot:
+    environment:
+      - LOG_LEVEL=DEBUG
+    volumes:
+      - ./email_bot:/app/email_bot
+      - ./email_generator:/app/email_generator
+    command: python -u email_bot/main.py
+
+  email-generator:
+    environment:
+      - LOG_LEVEL=DEBUG
+    volumes:
+      - ./email_generator:/app/email_generator
+    command: python -c "
+import os
+import sys
+sys.path.append('/app')
+from email_generator.email_generator import EmailGenerator
+print('Email Generator service started in development mode')
+print('Ready to generate emails...')
+import time
+while True:
+    time.sleep(3600)
+"
+
+  web-interface:
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    command: python -m http.server 8000 --bind 0.0.0.0
